@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Booking Details</h2>
+<p><strong>Booking ID:</strong> {{ booking.id }}</p>
+<p><strong>User:</strong> {{ booking.user.username }}</p>
+
+<p><strong>Start Date:</strong> {{ booking.start_date }}</p>
+<p><strong>End Date:</strong> {{ booking.end_date }}</p>
+<p><strong>Price per day :</strong> {{ booking.price_per_day }}</p>
+<p><strong>Total Amount:</strong> {{ booking.total_amount }}</p>
+{% load crispy_forms_tags %}
+<form action="" method="post">
+    {% csrf_token %}
+    <div class="mb-3">
+       {{form.pickup_location|as_crispy_field}} 
+       
+    </div>
+    <div class="mb-3">
+         {{form.dropoff_location|as_crispy_field}}
+    </div>
+
+    
+</form>
+<a href="{% url 'create-payment' booking.slug %}" 
+   class="btn btn-success btn-lg">
+    Proceed to Payment
+</a>
+
+
+{% endblock %}

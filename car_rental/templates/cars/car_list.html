@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_head %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+
+<div class="container my-5">
+    <h3 class="fw-bold mb-4 text-center">Choose Your Ride</h3>
+
+    <div class="row g-4">
+        {% for car in cars %}
+        <div class="col-xl-3 col-lg-4 col-md-6">
+            <div class="card car-card shadow-sm h-100">
+                <a href="{% url 'car-detail' car.slug %}" class="text-decoration-none text-dark">
+                    <div class="position-relative car-image">
+                        {% if car.image %}
+                        <img src="{{ car.image.url }}" class="img-fluid" alt="{{ car.brand }} {{ car.model }}">
+                        {% endif %}
+                    </div>
+
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="fw-bold mb-0">{{ car.brand }} {{ car.model }}</h5>
+                            <div class="rating-pill">
+                                ⭐ 4.5
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-3 text-muted mb-3">
+                            <small><i class="bi bi-gear"></i> {{ car.transmission }}</small>
+                            <small><i class="bi bi-fuel-pump"></i> {{ car.fuel_type }}</small>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="price">
+                                ₹{{ car.base_price_per_day }} <span>/day</span>
+                            </div>
+                            <span class="btn btn-dark btn-sm rounded-pill px-3">
+                                Book Now
+                            </span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-center text-muted">No cars available right now.</p>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

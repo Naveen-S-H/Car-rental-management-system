@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+{% load static %}
+
+{% block content %}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+/* ===== Main Image ===== */
+.car-main-img {
+    width: 100%;
+    height: 420px;
+    object-fit: cover;
+    border-radius: 12px;
+    transition: 0.3s ease;
+}
+
+/* ===== Thumbnails ===== */
+.thumb-img {
+    width: 100%;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: 0.3s ease;
+}
+.thumb-img:hover {
+    border-color: #0d6efd;
+}
+.active-thumb {
+    border-color: #0d6efd;
+}
+
+/* ===== Specs Box ===== */
+.spec-box {
+    background: #ffffff;
+    padding: 18px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+}
+
+/* ===== Booking Card ===== */
+.price-card {
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    position: sticky;
+    top: 90px;
+}
+
+/* ===== Rating ===== */
+.rating i {
+    color: #ffc107;
+}
+
+.section-title {
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+</style>
+
+<div class="container my-5">
+
+    <div class="row g-5">
+
+        <!-- LEFT SIDE -->
+        <div class="col-lg-8">
+
+            <!-- Main Image -->
+            {% if car.image %}
+            <img src="{{ car.image.url }}"
+                 id="mainCarImage"
+                 class="car-main-img mb-3"
+                 alt="{{ car.brand }} {{ car.model }}">
+
+            <!-- Thumbnails -->
+            <div class="row g-2 mb-4">
+                <div class="col-3">
+                    <img src="{{ car.image.url }}"
+                         class="thumb-img car-thumb active-thumb"
+                         alt="{{ car.brand }} {{ car.model }}">
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Title -->
+            <h2 class="fw-bold">
+                {{car.brand}} {{car.model}} {{car.year}}
+            </h2>
+
+            <p class="text-muted mb-4">
+                <span class="rating me-2">
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-half"></i>
+                </span>
+                <strong>4.6</strong> • 320+ trips
+            </p>
+
+            <!-- Specs -->
+            <div class="row g-4 mb-4">
+                <div class="col-6 col-md-3">
+                    <div class="spec-box">
+                        <i class="bi bi-gear fs-4 text-primary"></i>
+                        <p class="mb-1 fw-semibold">{{car.transmission}}</p>
+                        <small class="text-muted">Transmission</small>
+                    </div>
+                </div>
+
+                <div class="col-6 col-md-3">
+                    <div class="spec-box">
+                        <i class="bi bi-fuel-pump fs-4 text-primary"></i>
+                        <p class="mb-1 fw-semibold">{{car.fuel_type}}</p>
+                        <small class="text-muted">Fuel Type</small>
+                    </div>
+                </div>
+
+                <div class="col-6 col-md-3">
+                    <div class="spec-box">
+                        <i class="bi bi-people fs-4 text-primary"></i>
+                        <p class="mb-1 fw-semibold">{{car.seats}} Seats</p>
+                        <small class="text-muted">Capacity</small>
+                    </div>
+                </div>
+
+                <div class="col-6 col-md-3">
+                    <div class="spec-box">
+                        <i class="bi bi-speedometer2 fs-4 text-primary"></i>
+                        <p class="mb-1 fw-semibold">{{car.mileage}} km/l</p>
+                        <small class="text-muted">Mileage</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <h5 class="section-title">About this car</h5>
+            <p class="text-muted">
+                Comfortable, fuel-efficient and perfect for city & highway drives.
+                Comes with power steering, airbags, ABS, and infotainment system.
+                Ideal for daily commutes and weekend trips.
+            </p>
+
+        </div>
+
+        <!-- RIGHT SIDE BOOKING CARD -->
+        <div class="col-lg-4">
+
+            <div class="price-card">
+
+                <h3 class="fw-bold">
+                    ₹ {{car.base_price_per_day}}
+                    <small class="text-muted fs-6">/ day</small>
+                </h3>
+
+                <hr>
+
+                {% if bookcar_form.errors %}
+                <div class="alert alert-danger">
+                    <ul class="mb-0">
+                        {% for field in bookcar_form %}
+                            {% for error in field.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        {% endfor %}
+                        {% for error in bookcar_form.non_field_errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        {{ bookcar_form.start_date|as_crispy_field }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ bookcar_form.end_date|as_crispy_field }}
+                    </div>
+
+                    <button class="btn btn-primary w-100 btn-lg">
+                        <i class="bi bi-calendar-check me-2"></i>
+                        Book Now
+                    </button>
+                    
+                </form>
+
+                <p class="text-center text-muted mt-3 small">
+                    Free cancellation • No hidden charges
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<button onclick="goBack()" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left"></i> Back
+</button>
+
+<script>
+function goBack() {
+    if (document.referrer) {
+        window.history.back();
+    } else {
+        window.location.href = "{% url 'car-list' %}";
+    }
+}
+
+const mainImage = document.getElementById("mainCarImage");
+const thumbnails = document.querySelectorAll(".car-thumb");
+
+thumbnails.forEach(thumb => {
+    thumb.addEventListener("click", function () {
+        mainImage.src = this.src;
+        thumbnails.forEach(t => t.classList.remove("active-thumb"));
+        this.classList.add("active-thumb");
+    });
+});
+
+</script>
+
+
+{% endblock %}

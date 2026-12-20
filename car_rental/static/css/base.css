@@ -1,0 +1,26 @@
+body {
+            background-color: #f8f9fa;
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.4rem;
+        }
+        .footer {
+            background-color: #212529;
+            color: #fff;
+            padding: 30px 0;
+        }
+        .footer a {
+            color: #adb5bd;
+            text-decoration: none;
+        }
+        .footer a:hover {
+            color: #fff;
+        }
+
+            .nav-link {
+                font-size: 1.1rem;
+            }
+            .nav-link:hover {
+                color: #0d6efd !important;
+            } 

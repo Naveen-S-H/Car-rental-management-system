@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Payment{% endblock %}
+
+{% block content %}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+
+        <div class="col-lg-6">
+
+            <div class="card shadow-lg border-0 rounded-4">
+
+                <div class="card-body p-4">
+
+                    <h4 class="mb-3 text-center">
+                        Complete Your Payment
+                    </h4>
+
+                    <hr>
+
+                    <p><strong>Car:</strong> {{ booking.car.brand }} {{ booking.car.model }}</p>
+                    <p><strong>Booking ID:</strong> {{ booking.slug }}</p>
+                    <p><strong>Total Days:</strong> {{ booking.total_days }}</p>
+
+                    <h5 class="text-success mt-3">
+                        ₹ {{ booking.total_amount }}
+                    </h5>
+
+                    <div class="d-grid mt-4">
+                        <button id="pay-btn" class="btn btn-success btn-lg">
+                            Proceed to Payment
+                        </button>
+                    </div>
+
+                    <p class="text-muted text-center mt-3 small">
+                        Secure payment powered by Razorpay
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+var options = {
+    "key": "{{ razorpay_key }}",
+    "amount": "{{ amount }}",
+    "currency": "INR",
+    "name": "CarRental",
+    "description": "Booking Payment",
+    "order_id": "{{ order_id }}",
+
+    "handler": function (response) {
+
+        fetch("{% url 'verify-payment' booking.slug %}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": "{{ csrf_token }}"
+            },
+            body: JSON.stringify(response)
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === "success") {
+                const orderId = encodeURIComponent(response.razorpay_order_id || "{{ order_id }}");
+                window.location.href = "{% url 'payment-success' %}?razorpay_order_id=" + orderId;
+            } else {
+                alert("Payment verification failed.");
+            }
+        });
+    }
+};
+
+var rzp = new Razorpay(options);
+
+document.getElementById('pay-btn').onclick = function(e){
+    rzp.open();
+    e.preventDefault();
+}
+</script>
+
+{% endblock %}
